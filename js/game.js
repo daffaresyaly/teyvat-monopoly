@@ -2626,6 +2626,11 @@ class GenshinMonopolyGame {
     const body = document.getElementById('inspector-body');
     const me = this.getCurrentPlayer();
 
+    const imgHtml = tile.image
+      ? `<img src="${tile.image}" alt="${tile.name}" onerror="this.remove()"
+          style="width:100%;max-height:110px;object-fit:cover;border-radius:6px;margin:8px 0;">`
+      : '';
+
     if (tile.type === 'property') {
       const reg = REGIONS[tile.region];
       const st = this.tileState[tileIndex];
@@ -2657,6 +2662,7 @@ class GenshinMonopolyGame {
 
       body.innerHTML = `
         <div class="deed-banner" style="background:${reg.color}">${reg.name} · ${reg.element}</div>
+        ${imgHtml}
         <h3>${tile.name}</h3>
         <div class="deed-owner">Owner: <strong>${owner ? owner.name : 'Unowned'}</strong> ${st.mortgaged ? '(MORTGAGED)' : ''}</div>
         <table class="rent-table">
@@ -2690,6 +2696,7 @@ class GenshinMonopolyGame {
 
       body.innerHTML = `
         <div class="deed-banner" style="background:#38BDF8">${tile.subtitle}</div>
+        ${imgHtml}
         <h3>${tile.name}</h3>
         <div class="deed-owner">Owner: <strong>${owner ? owner.name : 'Unowned'}</strong></div>
         <p class="deed-desc">${
@@ -2721,6 +2728,7 @@ class GenshinMonopolyGame {
     } else {
       body.innerHTML = `
         <div class="deed-banner" style="background:#D4AF37;color:#0f172a">Special Tile #${tile.index}</div>
+        ${imgHtml}
         <h3>${tile.name}</h3>
         <p class="deed-desc">${tile.description}</p>
       `;

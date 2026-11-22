@@ -321,6 +321,28 @@ class AssetManager {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
+    if (tile.image) {
+      const bg = this.getTileImage(tile.image);
+      if (bg && bg.naturalWidth > 0) {
+        const x = 14, y = 14, cw = w - 28, ch = h - 28;
+        const scale = Math.max(cw / bg.naturalWidth, ch / bg.naturalHeight);
+        const dw = bg.naturalWidth * scale;
+        const dh = bg.naturalHeight * scale;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, cw, ch);
+        ctx.clip();
+        ctx.drawImage(bg, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+        const shade = ctx.createLinearGradient(0, 0, 0, h);
+        shade.addColorStop(0, 'rgba(8, 12, 24, 0.35)');
+        shade.addColorStop(0.5, 'rgba(8, 12, 24, 0.62)');
+        shade.addColorStop(1, 'rgba(8, 12, 24, 0.8)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(x, y, cw, ch);
+        ctx.restore();
+      }
+    }
+
     // Gold inner filigree frame
     ctx.strokeStyle = ownerColor || 'rgba(212, 175, 55, 0.55)';
     ctx.lineWidth = ownerColor ? 14 : 6;
@@ -681,6 +703,28 @@ class AssetManager {
       };
       tryExt(0);
     });
+  }
+
+  getTileImage(url) {
+    if (!url) return null;
+    if (!this.tileImages) this.tileImages = {};
+    let entry = this.tileImages[url];
+    if (!entry) {
+      entry = { img: new Image(), ready: false };
+      this.tileImages[url] = entry;
+      entry.img.onload = () => {
+        entry.ready = true;
+        if (this._refreshQueued) return;
+        this._refreshQueued = true;
+        requestAnimationFrame(() => {
+          this._refreshQueued = false;
+          this._emblemListeners.forEach((fn) => fn());
+        });
+      };
+      entry.img.onerror = () => {};
+      entry.img.src = url;
+    }
+    return entry.ready ? entry.img : null;
   }
 
   getEmblemImage(tileOrRegion) {
